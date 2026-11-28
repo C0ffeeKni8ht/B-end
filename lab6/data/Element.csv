@@ -1,0 +1,6 @@
+id,name,syntax,example,category_id,photo
+1,MOV,"MOV приймач, джерело","mov eax, 5",1,
+2,XCHG,"XCHG операнд1, операнд2","xchg eax, ebx",1,
+3,ADD,"ADD приймач, джерело","add eax, ebx",2,
+4,SUB,"SUB приймач, джерело","sub eax, 1",2,
+6,MUL,MUL множник,mul ecx,2,

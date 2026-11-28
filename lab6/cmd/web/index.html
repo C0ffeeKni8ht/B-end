@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Довідник Assembler — SPA</title>
+    <style>
+        :root { --blue: #2c5aa0; --red: #c0392b; --ink: #1f3b63; }
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { margin: 0; background: #f3f4f6; color: #222; font: 13px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+        main { max-width: 780px; margin: 0 auto; padding: 24px 16px 48px; }
+        h1 { margin: 0 0 20px; font-size: 20px; color: var(--ink); }
+        .card { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0, 0, 0, .12); padding: 18px 20px; margin: 0 0 22px; }
+        .card h2 { margin: 0 0 12px; font-size: 15px; color: var(--ink); }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th { text-align: left; color: var(--ink); padding: 6px 8px; border-bottom: 2px solid #e5e7eb; }
+        td { padding: 7px 8px; border-bottom: 1px solid #eceef1; vertical-align: middle; }
+        td.empty { color: #8a919e; text-align: center; }
+        code { font: 11px Consolas, monospace; background: #f1f2f5; padding: 1px 4px; border-radius: 3px; }
+        .thumb { width: 110px; height: auto; border-radius: 3px; vertical-align: middle; }
+        .btn { display: inline-block; border: 0; border-radius: 3px; color: #fff; font: inherit; font-size: 11px; padding: 4px 9px; cursor: pointer; text-decoration: none; }
+        .btn.edit, .btn.save { background: var(--blue); }
+        .btn.del { background: var(--red); }
+        .btn.cancel { background: #7b8494; }
+        details { margin-top: 14px; }
+        summary { cursor: pointer; color: var(--blue); font-weight: 600; }
+        .add { display: grid; gap: 8px; margin-top: 10px; max-width: 420px; }
+        .add label { display: grid; gap: 3px; color: var(--ink); font-weight: 600; font-size: 12px; }
+        input, select { padding: 6px 8px; border: 1px solid #cbd0d8; border-radius: 4px; font: inherit; font-weight: 400; background: #fff; }
+        .error { margin: 0 0 10px; padding: 7px 10px; border-radius: 4px; background: #fdecea; border: 1px solid #f1b5ae; color: #8a1c12; }
+        .actions { white-space: nowrap; }
+        .hint { color: #667085; font-size: 11px; font-weight: 400; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Довідник Assembler</h1>
+    <p class="error" id="globalError" hidden></p>
+
+    <!-- ===== Категорії ===== -->
+    <section class="card" id="categories">
+        <h2>Категорії</h2>
+        <p class="error" data-error="categories" hidden></p>
+        <table>
+            <thead><tr><th>ID</th><th>Назва</th><th>Дії</th></tr></thead>
+            <tbody id="body-categories"></tbody>
+        </table>
+        <details id="details-categories">
+            <summary id="summary-categories">+ Додати категорію</summary>
+            <form class="add" data-entity="categories">
+                <input type="hidden" name="id">
+                <label>Назва <input type="text" name="name" placeholder="Назва категорії" required></label>
+                <div>
+                    <button class="btn save" type="submit">Додати</button>
+                    <button class="btn cancel" type="button" data-action="cancel" data-entity="categories" hidden>Скасувати</button>
+                </div>
+            </form>
+        </details>
+    </section>
+
+    <!-- ===== Елементи (з файлом) ===== -->
+    <section class="card" id="elements">
+        <h2>Елементи</h2>
+        <p class="error" data-error="elements" hidden></p>
+        <table>
+            <thead><tr><th>ID</th><th>Назва</th><th>Синтаксис</th><th>Приклад</th><th>Категорія</th><th>Фото</th><th>Дії</th></tr></thead>
+            <tbody id="body-elements"></tbody>
+        </table>
+        <details id="details-elements">
+            <summary id="summary-elements">+ Додати елемент</summary>
+            <form class="add" data-entity="elements">
+                <input type="hidden" name="id">
+                <label>Назва <input type="text" name="name" placeholder="Напр. MOV" required></label>
+                <label>Синтаксис <input type="text" name="syntax" placeholder="Напр. MOV приймач, джерело" required></label>
+                <label>Приклад <input type="text" name="example" placeholder="Напр. mov eax, 5" required></label>
+                <label>Категорія <select name="categoryId" required></select></label>
+                <label>Зображення <span class="hint">(JPEG, PNG, WEBP, GIF; до 2 МБ; необов'язково)</span>
+                    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/gif">
+                </label>
+                <div>
+                    <button class="btn save" type="submit">Додати</button>
+                    <button class="btn cancel" type="button" data-action="cancel" data-entity="elements" hidden>Скасувати</button>
+                </div>
+            </form>
+        </details>
+    </section>
+
+    <!-- ===== Параметри ===== -->
+    <section class="card" id="parameters">
+        <h2>Параметри</h2>
+        <p class="error" data-error="parameters" hidden></p>
+        <table>
+            <thead><tr><th>ID</th><th>Назва</th><th>Одиниці</th><th>Дії</th></tr></thead>
+            <tbody id="body-parameters"></tbody>
+        </table>
+        <details id="details-parameters">
+            <summary id="summary-parameters">+ Додати параметр</summary>
+            <form class="add" data-entity="parameters">
+                <input type="hidden" name="id">
+                <label>Назва <input type="text" name="name" placeholder="Назва параметра" required></label>
+                <label>Одиниці виміру <span class="hint">(необов'язково)</span> <input type="text" name="units" placeholder="Напр. біт"></label>
+                <div>
+                    <button class="btn save" type="submit">Додати</button>
+                    <button class="btn cancel" type="button" data-action="cancel" data-entity="parameters" hidden>Скасувати</button>
+                </div>
+            </form>
+        </details>
+    </section>
+
+    <!-- ===== Значення параметрів елементів ===== -->
+    <section class="card" id="element-parameters">
+        <h2>Значення параметрів елементів</h2>
+        <p class="error" data-error="element-parameters" hidden></p>
+        <table>
+            <thead><tr><th>ID</th><th>Елемент</th><th>Параметр</th><th>Значення</th><th>Одиниці</th><th>Дії</th></tr></thead>
+            <tbody id="body-element-parameters"></tbody>
+        </table>
+        <details id="details-element-parameters">
+            <summary id="summary-element-parameters">+ Додати значення параметра елементу</summary>
+            <form class="add" data-entity="element-parameters">
+                <input type="hidden" name="id">
+                <label>Елемент <select name="elementId" required></select></label>
+                <label>Параметр <select name="parameterId" required></select></label>
+                <label>Значення <input type="text" name="value" placeholder="Значення" required></label>
+                <div>
+                    <button class="btn save" type="submit">Додати</button>
+                    <button class="btn cancel" type="button" data-action="cancel" data-entity="element-parameters" hidden>Скасувати</button>
+                </div>
+            </form>
+        </details>
+    </section>
+</main>
+
+<script>
+    
+    const entities = {
+        'categories': {
+            addTitle: '+ Додати категорію', editTitle: 'Змінити категорію',
+            payload: fd => ({ name: fd.get('name').trim() }),
+            fill: (f, r) => { f.elements['name'].value = r.name; },
+        },
+        'elements': {
+            addTitle: '+ Додати елемент', editTitle: 'Змінити елемент', hasPhoto: true,
+            payload: fd => ({
+                name: fd.get('name').trim(),
+                syntax: fd.get('syntax').trim(),
+                example: fd.get('example').trim(),
+                categoryId: Number(fd.get('categoryId')),
+            }),
+            fill: (f, r) => {
+                f.elements['name'].value = r.name;
+                f.elements['syntax'].value = r.syntax;
+                f.elements['example'].value = r.example;
+                f.elements['categoryId'].value = String(r.categoryId);
+            },
+        },
+        'parameters': {
+            addTitle: '+ Додати параметр', editTitle: 'Змінити параметр',
+            payload: fd => ({ name: fd.get('name').trim(), units: fd.get('units').trim() }),
+            fill: (f, r) => { f.elements['name'].value = r.name; f.elements['units'].value = r.units; },
+        },
+        'element-parameters': {
+            addTitle: '+ Додати значення параметра елементу', editTitle: 'Змінити значення параметра',
+            payload: fd => ({
+                elementId: Number(fd.get('elementId')),
+                parameterId: Number(fd.get('parameterId')),
+                value: fd.get('value').trim(),
+            }),
+            fill: (f, r) => {
+                f.elements['elementId'].value = String(r.elementId);
+                f.elements['parameterId'].value = String(r.parameterId);
+                f.elements['value'].value = r.value;
+            },
+        },
+    };
+
+    const state = { 'categories': [], 'elements': [], 'parameters': [], 'element-parameters': [] };
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g,
+        c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    async function api(path, options = {}) {
+        const response = await fetch('api/' + path, options);
+        let body = null;
+        try { body = await response.json(); } catch (e) { /* тіло не JSON */ }
+        if (!response.ok) {
+            throw new Error(body && body.error ? body.error : 'Помилка сервера (' + response.status + ')');
+        }
+        return body;
+    }
+
+    const jsonRequest = (method, payload) => ({
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+    });
+
+    function showError(key, message) {
+        const el = key ? document.querySelector(`[data-error="${key}"]`) : document.getElementById('globalError');
+        el.textContent = message;
+        el.hidden = false;
+    }
+    function clearErrors() {
+        document.querySelectorAll('.error').forEach(el => { el.hidden = true; el.textContent = ''; });
+    }
+
+    const formOf = key => document.querySelector(`form[data-entity="${key}"]`);
+
+    function resetForm(key) {
+        const form = formOf(key);
+        form.reset();
+        form.elements['id'].value = '';
+        form.querySelector('button[type="submit"]').textContent = 'Додати';
+        form.querySelector('[data-action="cancel"]').hidden = true;
+        document.getElementById('summary-' + key).textContent = entities[key].addTitle;
+    }
+
+    const actions = (key, id) => `
+  <td class="actions">
+    <button class="btn edit" type="button" data-action="edit" data-entity="${key}" data-id="${id}">Редагувати</button>
+    <button class="btn del" type="button" data-action="delete" data-entity="${key}" data-id="${id}">Видалити</button>
+  </td>`;
+
+    const emptyRow = (cols, text) => `<tr><td class="empty" colspan="${cols}">${text}</td></tr>`;
+
+    function render() {
+        const { categories, elements, parameters } = state;
+        const links = state['element-parameters'];
+
+        document.getElementById('body-categories').innerHTML = categories.length
+            ? categories.map(c => `<tr><td>${c.id}</td><td>${esc(c.name)}</td>${actions('categories', c.id)}</tr>`).join('')
+            : emptyRow(3, 'Категорій ще немає.');
+
+        document.getElementById('body-elements').innerHTML = elements.length
+            ? elements.map(e => `<tr>
+        <td>${e.id}</td>
+        <td>${esc(e.name)}</td>
+        <td><code>${esc(e.syntax)}</code></td>
+        <td><code>${esc(e.example)}</code></td>
+        <td>${esc(e.category.name)}</td>
+        <td>${e.photo ? `<img class="thumb" src="${esc(e.photo)}" alt="${esc(e.name)}">` : '—'}</td>
+        ${actions('elements', e.id)}</tr>`).join('')
+            : emptyRow(7, 'Елементів ще немає.');
+
+        document.getElementById('body-parameters').innerHTML = parameters.length
+            ? parameters.map(p => `<tr><td>${p.id}</td><td>${esc(p.name)}</td><td>${p.units ? esc(p.units) : '—'}</td>${actions('parameters', p.id)}</tr>`).join('')
+            : emptyRow(4, 'Параметрів ще немає.');
+
+        document.getElementById('body-element-parameters').innerHTML = links.length
+            ? links.map(l => `<tr>
+        <td>${l.id}</td><td>${esc(l.element)}</td><td>${esc(l.parameter)}</td>
+        <td>${esc(l.value)}</td><td>${l.units ? esc(l.units) : '—'}</td>
+        ${actions('element-parameters', l.id)}</tr>`).join('')
+            : emptyRow(6, 'Значень ще немає.');
+
+        fillSelect(formOf('elements').elements['categoryId'], categories, c => c.name);
+        fillSelect(formOf('element-parameters').elements['elementId'], elements, e => e.name);
+        fillSelect(formOf('element-parameters').elements['parameterId'], parameters,
+            p => p.name + (p.units ? ` (${p.units})` : ''));
+    }
+
+    function fillSelect(select, items, label) {
+        const previous = select.value;
+        select.innerHTML = items.map(i => `<option value="${i.id}">${esc(label(i))}</option>`).join('');
+        if (items.some(i => String(i.id) === previous)) select.value = previous;
+    }
+
+    async function loadAll() {
+        const keys = Object.keys(state);
+        const lists = await Promise.all(keys.map(key => api(key)));
+        keys.forEach((key, i) => { state[key] = lists[i]; });
+        render();
+    }
+
+    document.addEventListener('submit', async event => {
+        const form = event.target.closest('form[data-entity]');
+        if (!form) return;
+        event.preventDefault();
+
+        const key = form.dataset.entity;
+        const cfg = entities[key];
+        const fd = new FormData(form);
+        const id = fd.get('id');
+        clearErrors();
+
+        try {
+            const payload = cfg.payload(fd);
+
+            const file = cfg.hasPhoto ? form.elements['photo'].files[0] : null;
+            if (file) {
+                const body = new FormData();
+                body.append('photo', file);
+                const uploaded = await api('files', { method: 'POST', body });
+                payload.photo = uploaded.path;
+            }
+
+            if (id) await api(`${key}?id=${id}`, jsonRequest('PUT', payload));
+            else await api(key, jsonRequest('POST', payload));
+
+            resetForm(key);
+            await loadAll();
+        } catch (err) {
+            showError(key, err.message);
+        }
+    });
+
+    document.addEventListener('click', async event => {
+        const button = event.target.closest('[data-action]');
+        if (!button) return;
+
+        const { action, entity: key, id } = button.dataset;
+        clearErrors();
+
+        try {
+            if (action === 'delete') {
+                if (!confirm('Видалити запис №' + id + '?')) return;
+                await api(`${key}?id=${id}`, { method: 'DELETE' });
+                if (formOf(key).elements['id'].value === id) resetForm(key);
+                await loadAll();
+            } else if (action === 'edit') {
+                const record = await api(`${key}?id=${id}`);
+                const form = formOf(key);
+                entities[key].fill(form, record);
+                form.elements['id'].value = record.id;
+                form.querySelector('button[type="submit"]').textContent = 'Зберегти';
+                form.querySelector('[data-action="cancel"]').hidden = false;
+                document.getElementById('summary-' + key).textContent = entities[key].editTitle + ' №' + record.id;
+                document.getElementById('details-' + key).open = true;
+                form.scrollIntoView({ block: 'nearest' });
+            } else if (action === 'cancel') {
+                resetForm(key);
+            }
+        } catch (err) {
+            showError(key, err.message);
+        }
+    });
+
+    loadAll().catch(err => showError(null, 'Не вдалося завантажити дані: ' + err.message));
+</script>
+</body>
+</html>
